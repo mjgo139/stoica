@@ -11,6 +11,11 @@ export interface Novedad {
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: '2.14.1',
+    fecha: '2026-12-05',
+    cambios: ['Tareas en la computadora: las tarjetas de proyectos de una misma fila tienen el mismo alto, con los botones siempre abajo.'],
+  },
+  {
     version: '2.14.0',
     fecha: '2026-12-05',
     cambios: [
