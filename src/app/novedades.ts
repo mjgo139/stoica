@@ -11,6 +11,18 @@ export interface Novedad {
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: '2.15.0',
+    fecha: '2026-12-05',
+    cambios: [
+      'Menos texto: Perfil sin explicaciones debajo de cada aviso y de la apariencia; Jardín sin las explicaciones debajo de los botones (ahora están en "¿Cómo funciona el jardín?").',
+      'Hoy: se quitó "Rachas" (cada hábito ya muestra la suya).',
+      'Detalle del hábito: la racha solo en números romanos (pasá el mouse para ver los días) y "Hitos" sin el subtítulo.',
+      'Tareas y Memento sin la frase debajo del título; Memento sin la nota de la grilla.',
+      'Perfil → Más ya no repite Comunidad.',
+      'Botones "Agregar" en Memento y "Nuevo desafío" en los grupos con el mismo estilo que "Nuevo proyecto".',
+    ],
+  },
+  {
     version: '2.14.1',
     fecha: '2026-12-05',
     cambios: ['Tareas en la computadora: las tarjetas de proyectos de una misma fila tienen el mismo alto, con los botones siempre abajo.'],

@@ -32,7 +32,7 @@ export function MementoMori() {
     <div className="entra" style={{ maxWidth: 980, marginInline: 'auto' }}>
       <div style={{ display: 'flex', alignItems: 'flex-end', gap: 12, flexWrap: 'wrap' }}>
         <div style={{ flex: '1 1 320px', minWidth: 0 }}>
-          <CabeceraPagina etiqueta="Recordá que vas a morir" titulo="Memento" linea="“No vivas como si fueras a vivir diez mil años. La muerte pende sobre ti: mientras vivas, mientras puedas, sé bueno.” — Marco Aurelio" />
+          <CabeceraPagina etiqueta="Recordá que vas a morir" titulo="Memento" />
         </div>
         {nacimiento && (
           <button type="button" className="ghost" onClick={() => setConfigurando(true)}>
@@ -150,11 +150,11 @@ function Panel({ nacimiento, esperanza, hoy, contadores }: { nacimiento: string;
       </div>
 
       <div className="panel" style={{ marginTop: 18 }}>
-        <div style={{ display: 'flex', alignItems: 'center' }}>
+        <div className="cab-lista">
           <Grupo n={3} className="sep-grupo sin-arriba">Tus contadores</Grupo>
           {contadores.length < MAX_CONTADORES && (
-            <button type="button" className="link" onClick={() => setEditando('nuevo')}>
-              + Agregar
+            <button type="button" className="btn-sec boton-proyecto" onClick={() => setEditando('nuevo')}>
+              <Icono nombre="mas" tam={16} /> Agregar
             </button>
           )}
         </div>
@@ -223,7 +223,7 @@ function GrillaSemanas({ vividas, anios, nacimiento }: { vividas: number; anios:
         </svg>
       </div>
       <p className="mu2" style={{ fontSize: 12.5, fontWeight: 600, marginTop: 8, textAlign: 'center' }}>
-        Desde {anioNac} hasta {anioNac + anios} · los números de la izquierda son tu edad.
+        Desde {anioNac} hasta {anioNac + anios}
       </p>
     </div>
   );

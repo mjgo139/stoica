@@ -96,18 +96,16 @@ export function Detalle() {
               <div className="cap mu2" style={{ fontSize: 11 }}>
                 Racha actual
               </div>
-              <div className="v num gold">{aRomano(r)}</div>
-              <div className="r">
-                {r} {r === 1 ? 'día' : 'días'}
+              <div className="v num gold" title={`${r} ${r === 1 ? 'día' : 'días'}`}>
+                {aRomano(r)}
               </div>
             </div>
             <div>
               <div className="cap mu2" style={{ fontSize: 11 }}>
                 Mejor racha
               </div>
-              <div className="v num">{aRomano(mejor)}</div>
-              <div className="r">
-                {mejor} {mejor === 1 ? 'día' : 'días'}
+              <div className="v num" title={`${mejor} ${mejor === 1 ? 'día' : 'días'}`}>
+                {aRomano(mejor)}
               </div>
             </div>
             <div>
@@ -134,7 +132,7 @@ export function Detalle() {
           <Hoja titulo={elegido ? fechaLargaDeClave(elegido) : ''} abierta={!!elegido} alCerrar={() => setElegido(null)}>
             {elegido && <CajaHoy h={h} r={regs.get(elegido)} ok={cumplido(h, regs.get(elegido))} hoy={elegido} esOtroDia />}
           </Hoja>
-          <Grupo n={nNota + 1} className="sep-grupo">Hitos · Victoria sobre ti mismo</Grupo>
+          <Grupo n={nNota + 1} className="sep-grupo">Hitos</Grupo>
           {hitos.length === 0 ? (
             <p className="vacio-mini">El primer hito llega a los 3 días seguidos.</p>
           ) : (

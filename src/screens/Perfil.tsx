@@ -102,12 +102,9 @@ export function Perfil() {
           <div style={{ marginTop: 12 }}>
             <ElegirTema valor={perfil.tema} cambiar={(t) => actualizar.mutate({ tema: t })} />
           </div>
-          <p className="mu" style={{ fontSize: 13.5, fontWeight: 500, marginTop: 8 }}>
-            Noche romana es el tema de la familia estoica. Sistema sigue el modo de tu celular o tu PC.
-          </p>
 
           <Grupo n={2} className="sep-grupo">Ajustes</Grupo>
-          <Interruptor etiqueta="Memento mori" detalle="Mostrar los días que quedan del año" activo={perfil.mementoMori} alCambiar={(v) => actualizar.mutate({ mementoMori: v })} />
+          <Interruptor etiqueta="Memento mori" activo={perfil.mementoMori} alCambiar={(v) => actualizar.mutate({ mementoMori: v })} />
           <div className="fila" style={{ cursor: 'default' }}>
             <span style={{ flex: 1 }}>
               <span style={{ display: 'block' }}>Zona horaria</span>

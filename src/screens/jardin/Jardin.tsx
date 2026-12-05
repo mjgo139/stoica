@@ -531,10 +531,6 @@ export function Jardin() {
           {g.repisa ? 'Guardar la repisa' : 'Sacar la repisa'}
         </button>
       </div>
-      <p className="mu2" style={{ fontSize: 12.5, marginTop: 6 }}>
-        {modo === 'auto' ? 'Riego automático: cumplir el hábito ya riega su planta.' : 'Riego manual: además de cumplir el hábito, entrá y regá su planta ese mismo día; si no, el día no cuenta.'}{' '}
-        {g.dificil ? 'Difícil: si cualquier planta se marchita, perdés TODOS los retoños del jardín.' : 'Normal: si una planta se marchita, perdés solo sus retoños.'}
-      </p>
     </>
   );
 
@@ -728,7 +724,7 @@ export function Jardin() {
             <Ficha item={sel} prueba={!!prueba} modo={modo} dificil={g.dificil} alCerrar={() => setElegido(null)} alMarcar={marcarHoy} alRegar={() => regar([sel.id])} alAbrir={(id) => setPagina(id)} />
           ) : (
             <p className="mu2" style={{ fontSize: 13.5, marginTop: 10 }}>
-              {items.length ? 'La medalla de laurel al pie de la maceta marca las plantas al 100 %.' : `Todavía no tenés hábitos: creá uno y aparece su semilla en el jardín${esAdmin ? ' (o probá el modo prueba)' : ''}.`}
+              {items.length ? '' : `Todavía no tenés hábitos: creá uno y aparece su semilla en el jardín${esAdmin ? ' (o probá el modo prueba)' : ''}.`}
               {habitos.length > MAX_MACETEROS && ` Tenés ${habitos.length} hábitos; el jardín muestra los primeros ${MAX_MACETEROS}.`}
             </p>
           )}
@@ -741,6 +737,12 @@ export function Jardin() {
               <ul style={{ paddingLeft: 18, margin: '6px 0 0', lineHeight: 1.6 }}>
                 <li>
                   <b>Crece con los días cumplidos sin marchitarse:</b> semilla · {UMBRALES[1]}–{UMBRALES[2] - 1} días: brote · {UMBRALES[2]}–{UMBRALES[3] - 1}: chica · {UMBRALES[3]}–{UMBRALES[4] - 1}: grande · {UMBRALES[4]}+: florecida.
+                </li>
+                <li>
+                  <b>Riego:</b> automático = cumplir el hábito ya riega su planta; manual = además, entrá y regá su planta ese mismo día (si no, el día no cuenta).
+                </li>
+                <li>
+                  <b>Normal o difícil:</b> si una planta se marchita, en normal perdés solo sus retoños; en difícil, todos los retoños del jardín.
                 </li>
                 <li>
                   <b>Medalla de laurel:</b> cuando una planta (o un retoño) llega al 100 % —florecida, {UMBRALES[4]} días sin marchitarse— aparece al pie de su maceta. Si baja, la pierde.

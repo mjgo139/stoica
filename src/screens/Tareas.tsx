@@ -157,7 +157,7 @@ export function Tareas() {
         }}
       >
         <div style={{ flex: 1, minWidth: 200 }}>
-          <CabeceraPagina etiqueta="Lo que hay que hacer" titulo="Tareas" linea="Ocupate de lo que depende de ti. Lo demás, soltalo." />
+          <CabeceraPagina etiqueta="Lo que hay que hacer" titulo="Tareas" />
         </div>
         <div className="acciones-tareas">
           <Link to="/tareas/enfoque" className="btn btn-enfoque v-sabiduria" aria-label="Enfoque: temporizador para una tarea, un descanso o meditar">

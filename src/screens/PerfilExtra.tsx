@@ -140,7 +140,7 @@ export function Notificaciones({ n = 1 }: { n?: number }) {
   return (
     <>
       <Grupo n={n} className="sep-grupo">Notificaciones</Grupo>
-      <Interruptor etiqueta="Recordatorios y examen" detalle="Avisos de tus hábitos (si todavía no cumpliste) y del examen nocturno" activo={activa} alCambiar={(v) => !ocupado && activar(v)} />
+      <Interruptor etiqueta="Recordatorios y examen" activo={activa} alCambiar={(v) => !ocupado && activar(v)} />
       {esIOS() && !esInstalada() && (
         <p className="mu" style={{ fontSize: 13.5, fontWeight: 500, margin: '8px 0' }}>
           En iPhone las notificaciones funcionan solo con la app instalada (Compartir › Agregar a pantalla de inicio).
@@ -197,10 +197,10 @@ export function Notificaciones({ n = 1 }: { n?: number }) {
           }}
         />
       </label>
-      <Interruptor etiqueta="Reacciones de mis grupos" detalle="Aviso cuando alguien reacciona a tu día" activo={perfil.notifReacciones} alCambiar={(v) => actualizar({ notifReacciones: v }).catch((er) => mostrar(mensajeDeError(er)))} />
-      <Interruptor etiqueta="Cuando un compañero cumple" detalle="Aviso cuando alguien de tus grupos cumple un hábito que comparte" activo={perfil.notifCumplidos !== false} alCambiar={(v) => actualizar({ notifCumplidos: v }).catch((er) => mostrar(mensajeDeError(er)))} />
-      <Interruptor etiqueta="Fotos de mis grupos" detalle="Aviso cuando alguien sube la foto de su hábito" activo={perfil.notifFotos !== false} alCambiar={(v) => actualizar({ notifFotos: v }).catch((er) => mostrar(mensajeDeError(er)))} />
-      <Interruptor etiqueta="Comentarios en fotos" detalle="Aviso cuando comentan tu foto o una foto donde comentaste" activo={perfil.notifMensajes !== false} alCambiar={(v) => actualizar({ notifMensajes: v }).catch((er) => mostrar(mensajeDeError(er)))} />
+      <Interruptor etiqueta="Reacciones de mis grupos" activo={perfil.notifReacciones} alCambiar={(v) => actualizar({ notifReacciones: v }).catch((er) => mostrar(mensajeDeError(er)))} />
+      <Interruptor etiqueta="Cuando un compañero cumple" activo={perfil.notifCumplidos !== false} alCambiar={(v) => actualizar({ notifCumplidos: v }).catch((er) => mostrar(mensajeDeError(er)))} />
+      <Interruptor etiqueta="Fotos de mis grupos" activo={perfil.notifFotos !== false} alCambiar={(v) => actualizar({ notifFotos: v }).catch((er) => mostrar(mensajeDeError(er)))} />
+      <Interruptor etiqueta="Comentarios en fotos" activo={perfil.notifMensajes !== false} alCambiar={(v) => actualizar({ notifMensajes: v }).catch((er) => mostrar(mensajeDeError(er)))} />
     </>
   );
 }
@@ -210,10 +210,6 @@ export function Accesos({ n = 2 }: { n?: number }) {
   return (
     <>
       <Grupo n={n} className="sep-grupo">Más</Grupo>
-      <Link to="/comunidad" className="fila" style={{ textDecoration: 'none', color: 'inherit' }}>
-        <span style={{ flex: 1 }}>Comunidad</span>
-        <span className="mu2">›</span>
-      </Link>
       {rol === 'admin' && (
         <Link to="/admin" className="fila" style={{ textDecoration: 'none', color: 'inherit' }}>
           <span style={{ flex: 1 }}>Panel de admin</span>

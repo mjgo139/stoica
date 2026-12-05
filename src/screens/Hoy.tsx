@@ -6,7 +6,6 @@ import { primerNombre } from '@core/perfil';
 import { Avatar, Ficha, Grupo, PanelDia, TuSemana, type DiaSemana } from '../../familia/react';
 import { Icono as IconoFamilia } from '../../familia/iconos';
 import { fraseDelDia } from '@/lib/frases';
-import { aRomano } from '@core/romanos';
 import { examenCompleto, tareaDelDia, tareaHecha } from '@core/rutina';
 import { useSesion } from '@/app/sesion';
 import { useComunidad } from '@/app/comunidad';
@@ -211,25 +210,9 @@ export function Hoy() {
             <Grupo n={nRail + 1} className="sep-grupo sin-arriba">Tu semana</Grupo>
             <TuSemana dias={semana} texto="días cumplidos" />
           </div>
-          <div className="panel">
-            <Grupo n={nRail + 2} className="sep-grupo sin-arriba">Rachas</Grupo>
-            {[...habitos]
-              .sort((a, b) => (rachas.get(b.id) ?? 0) - (rachas.get(a.id) ?? 0))
-              .slice(0, 4)
-              .map((h) => (
-                <Link key={h.id} to={`/habitos/${h.id}`} className="srow">
-                  <IconoHabito icono={h.icono} virtud={h.virtud} tam={34} />
-                  <span style={{ flex: 1, minWidth: 0, fontWeight: 600 }}>{h.nombre}</span>
-                  <span className="num gold" style={{ fontSize: 18 }}>
-                    {aRomano(rachas.get(h.id) ?? 0)}
-                  </span>
-                </Link>
-              ))}
-            {habitos.length === 0 && <p className="vacio-mini">Tus rachas van a aparecer acá.</p>}
-          </div>
-          <PanelComunidad n={nRail + 3} />
+          <PanelComunidad n={nRail + 2} />
           <Link to="/examen" className="panel" style={{ display: 'block', textDecoration: 'none', color: 'inherit' }}>
-            <Grupo n={nRail + (comunidad ? 4 : 3)} className="sep-grupo sin-arriba">Examen nocturno</Grupo>
+            <Grupo n={nRail + (comunidad ? 3 : 2)} className="sep-grupo sin-arriba">Examen nocturno</Grupo>
             <div className="serif" style={{ fontSize: 20 }}>
               {examenCompleto(examenes.get(hoy)) ? 'Examen de hoy hecho' : '¿Qué mal he corregido hoy?'}
             </div>

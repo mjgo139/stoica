@@ -139,10 +139,10 @@ export function Grupo() {
         </div>
         <div className="pila">
           <div className="panel">
-            <div style={{ display: 'flex', alignItems: 'center' }}>
+            <div className="cab-lista">
               <TituloGrupo n={conFotos + 2} className="sep-grupo sin-arriba">Desafíos</TituloGrupo>
-              <button type="button" className="link" onClick={() => setHoja('desafio')}>
-                + Nuevo
+              <button type="button" className="btn-sec boton-proyecto" onClick={() => setHoja('desafio')}>
+                <Icono nombre="mas" tam={16} /> Nuevo desafío
               </button>
             </div>
             {desafios.length === 0 && <p className="vacio-mini">Proponé un desafío con duración y meta: por ejemplo, 21 días meditando.</p>}

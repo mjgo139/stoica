@@ -533,7 +533,7 @@ test.describe('v0.5–v1.0', () => {
     await ir(page, '/comunidad/g-portico');
 
     // Desafío sin hábito propio: se crea el hábito y se suma en un toque
-    await page.getByRole('button', { name: '+ Nuevo' }).click();
+    await page.getByRole('button', { name: 'Nuevo desafío' }).click();
     await page.getByLabel('Nombre', { exact: true }).fill('10 días de gratitud');
     await page.getByRole('dialog').getByRole('button', { name: 'Crear desafío' }).click();
     await page.locator('[data-desafio="10 días de gratitud"]').click();
@@ -762,7 +762,7 @@ test.describe('v0.5–v1.0', () => {
     await expect(page.locator('[data-contador="Ya viviste"]')).toContainText('años');
     await expect(page.locator('[data-contador="Probablemente te quedan"]')).toContainText('días');
     await expect(page.getByRole('img', { name: /semanas vividas de 3796/ })).toBeVisible();
-    await page.getByRole('button', { name: '+ Agregar' }).click();
+    await page.getByRole('button', { name: 'Agregar' }).click();
     await page.getByLabel('Nombre', { exact: true }).fill('Viaje');
     await page.getByLabel('Fecha', { exact: true }).fill('2030-01-01');
     await page.getByRole('dialog').getByRole('button', { name: 'Agregar' }).click();
@@ -903,7 +903,7 @@ test.describe('v0.5–v1.0', () => {
     // Riego manual
     await page.getByRole('button', { name: 'Volver a lo real' }).click();
     await page.getByRole('radio', { name: 'Riego manual' }).click();
-    await expect(page.getByText(/Riego manual: además de cumplir/)).toBeVisible();
+    await expect(page.getByRole('radio', { name: 'Riego manual' })).toHaveAttribute('aria-checked', 'true');
     // Página de una planta (la primera ya está elegida desde el principio)
     await page.getByRole('button', { name: /racha/ }).nth(1).click();
     await page.getByRole('button', { name: 'Ver su página', exact: true }).click();
