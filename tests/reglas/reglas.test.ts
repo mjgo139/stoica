@@ -242,6 +242,10 @@ describe('tareas, enfoque, examen, hitos y dispositivos', () => {
     await assertFails(setDoc(doc(db, 'users/ana/tasks/t2'), { ...t, titulo: '' }));
     await assertFails(setDoc(doc(db, 'users/ana/tasks/t2'), { ...t, repetir: 'semanal' }));
     await assertFails(setDoc(doc(db, 'users/ana/tasks/t2'), { ...t, dependeDeTi: 'quizas' }));
+    // Orden a mano (v2.14.0): entero de 0 a 999
+    await assertSucceeds(setDoc(doc(db, 'users/ana/tasks/t3'), { ...t, orden: 2 }));
+    await assertFails(setDoc(doc(db, 'users/ana/tasks/t4'), { ...t, orden: -1 }));
+    await assertFails(setDoc(doc(db, 'users/ana/tasks/t4'), { ...t, orden: 'primero' }));
     await assertSucceeds(setDoc(doc(db, `users/ana/taskDone/t1_${HOY}`), { taskId: 't1', fecha: `${HOY}`, actualizado: ahora(), actualizadoPor: 'ana' }));
     await assertFails(setDoc(doc(db, 'users/ana/taskDone/cualquiera'), { taskId: 't1', fecha: `${HOY}`, actualizado: ahora(), actualizadoPor: 'ana' }));
   });

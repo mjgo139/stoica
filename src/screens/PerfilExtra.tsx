@@ -60,7 +60,8 @@ export function useNotificacionesDispositivo() {
   const bloqueado = !nativo && soportado && Notification.permission === 'denied';
   const activa = !!perfil.notificaciones && dispositivoRegistrado();
 
-  const activar = async (si: boolean) => {
+  /** Devuelve true si quedó hecho. */
+  const activar = async (si: boolean): Promise<boolean> => {
     setOcupado(true);
     try {
       const d = await obtenerDriver();
@@ -68,7 +69,7 @@ export function useNotificacionesDispositivo() {
         const r = await d.activarNotificaciones();
         if ('error' in r) {
           mostrar(r.error);
-          return;
+          return false;
         }
         const id = idDispositivo(r.token);
         // 'android' = la APK: el servidor le manda avisos nativos (con canal); el resto, avisos web.
@@ -81,6 +82,7 @@ export function useNotificacionesDispositivo() {
         }
         await actualizar({ notificaciones: true, examenSlot: null, examenMin: perfil.examenHora ? minutoUTC(perfil.examenHora, perfil.zonaHoraria) : null });
         mostrar('Notificaciones activadas en este dispositivo.');
+        return true;
       } else {
         let id: string | null = null;
         try {
@@ -99,9 +101,11 @@ export function useNotificacionesDispositivo() {
         const otros = await d.leerLista({ ruta: `users/${uid}/devices` }).catch(() => []);
         if (otros.length === 0) await actualizar({ notificaciones: false });
         mostrar('Notificaciones desactivadas.');
+        return true;
       }
     } catch (e) {
       mostrar(mensajeDeError(e));
+      return false;
     } finally {
       setOcupado(false);
       refrescar((n) => n + 1);

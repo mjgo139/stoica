@@ -168,7 +168,7 @@ service cloud.firestore {
       match /tasks/{tid} {
         function tareaValida() {
           let d = nuevo();
-          return d.keys().hasOnly(['titulo', 'dependeDeTi', 'momento', 'fecha', 'repetir', 'proyectoId', 'hora', 'avisoMin', 'completada', 'creado', 'actualizado', 'actualizadoPor'])
+          return d.keys().hasOnly(['titulo', 'dependeDeTi', 'momento', 'fecha', 'repetir', 'proyectoId', 'hora', 'avisoMin', 'completada', 'orden', 'creado', 'actualizado', 'actualizadoPor'])
             && texto(d.titulo, 1, 120)
             && d.dependeDeTi is bool
             && momento(d.momento)
@@ -178,6 +178,7 @@ service cloud.firestore {
             && (opcional(d, 'hora') || hora(d.hora))
             && (opcional(d, 'avisoMin') || minuto(d.avisoMin))
             && (opcional(d, 'completada') || diaCercano(d.completada))
+            && (opcional(d, 'orden') || (d.orden is int && d.orden >= 0 && d.orden < 1000))
             && d.creado is int
             && firmado(uid);
         }

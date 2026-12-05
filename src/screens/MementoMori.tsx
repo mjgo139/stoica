@@ -205,7 +205,7 @@ function GrillaSemanas({ vividas, anios, nacimiento }: { vividas: number; anios:
     <div className="panel" style={{ marginTop: 18 }}>
       <Grupo n={4} className="sep-grupo sin-arriba">Tu vida en semanas</Grupo>
       <div style={{ overflowX: 'auto' }}>
-        <svg viewBox={`0 0 ${ancho} ${alto}`} style={{ width: '100%', minWidth: 320, maxWidth: 720, display: 'block' }} role="img" aria-label={`${vividas} semanas vividas de ${anios * SEMANAS_POR_ANIO}`}>
+        <svg viewBox={`0 0 ${ancho} ${alto}`} style={{ width: '100%', minWidth: 320, maxWidth: 980, display: 'block', marginInline: 'auto' }} role="img" aria-label={`${vividas} semanas vividas de ${anios * SEMANAS_POR_ANIO}`}>
           {filas.map((a) => (
             <g key={a}>
               {a % 10 === 0 && (
@@ -222,7 +222,7 @@ function GrillaSemanas({ vividas, anios, nacimiento }: { vividas: number; anios:
           ))}
         </svg>
       </div>
-      <p className="mu2" style={{ fontSize: 12.5, fontWeight: 600, marginTop: 8 }}>
+      <p className="mu2" style={{ fontSize: 12.5, fontWeight: 600, marginTop: 8, textAlign: 'center' }}>
         Desde {anioNac} hasta {anioNac + anios} · los números de la izquierda son tu edad.
       </p>
     </div>

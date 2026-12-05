@@ -3,10 +3,10 @@ import { CabeceraPagina, Grupo } from '../../familia/react';
 import { Link, useNavigate } from 'react-router-dom';
 import { fechaCorta, fechaLargaDeClave, MOMENTOS, sumarDias } from '@core/fechas';
 import { type Momento } from '@core/habitos';
-import { avanceProyecto, tareaDelDia, tareaHecha, tareaVencida, validarProyecto, validarTarea, type Proyecto, type Tarea } from '@core/rutina';
+import { avanceProyecto, moverEnLista, porOrden, tareaDelDia, tareaHecha, tareaVencida, validarProyecto, validarTarea, type Proyecto, type Tarea } from '@core/rutina';
 import { LIMITES_ABUSO } from '@core/limites';
 import { limpiarNombre } from '@core/validaciones';
-import { alternarTarea, borrarTarea, guardarProyecto, guardarTarea, useDatos, useHoy } from '@/app/datos';
+import { alternarTarea, borrarTarea, guardarProyecto, guardarTarea, ordenarTareas, useDatos, useHoy } from '@/app/datos';
 import { Hoja } from '@/ui/Hoja';
 import { Horas } from '@/ui/Horas';
 import { Icono } from '@/ui/Iconos';
@@ -16,7 +16,22 @@ import type { ConId } from '@/data/tipos';
 type Cuando = 'hoy' | 'manana' | 'fecha' | 'sin';
 
 /** Fila de una tarea: se toca el texto para editar y el rombo para marcar. */
-export function FilaTarea({ t, dia, hoy, alEditar, conProyecto = true }: { t: ConId<Tarea>; dia: string; hoy: string; alEditar: () => void; conProyecto?: boolean }) {
+export function FilaTarea({
+  t,
+  dia,
+  hoy,
+  alEditar,
+  conProyecto = true,
+  mover,
+}: {
+  t: ConId<Tarea>;
+  dia: string;
+  hoy: string;
+  alEditar: () => void;
+  conProyecto?: boolean;
+  /** Modo ordenar: flechas para subir y bajar en vez del rombo. */
+  mover?: { arriba: (() => void) | null; abajo: (() => void) | null };
+}) {
   const hechas = useDatos((s) => s.tareasHechas);
   const proyectos = useDatos((s) => s.proyectos);
   const hecha = tareaHecha(t, dia, hechas);
@@ -39,7 +54,20 @@ export function FilaTarea({ t, dia, hoy, alEditar, conProyecto = true }: { t: Co
           </span>
         </span>
       </button>
-      {t.dependeDeTi && (
+      {mover ? (
+        <span className="mover-tarea">
+          <button type="button" aria-label={`Subir ${t.titulo}`} disabled={!mover.arriba} onClick={() => mover.arriba?.()}>
+            <span style={{ display: 'inline-flex', transform: 'rotate(90deg)' }}>
+              <Icono nombre="atras" tam={20} />
+            </span>
+          </button>
+          <button type="button" aria-label={`Bajar ${t.titulo}`} disabled={!mover.abajo} onClick={() => mover.abajo?.()}>
+            <span style={{ display: 'inline-flex', transform: 'rotate(-90deg)' }}>
+              <Icono nombre="atras" tam={20} />
+            </span>
+          </button>
+        </span>
+      ) : t.dependeDeTi && (
         <button type="button" className={`dia ${hecha ? 'ok' : tareaVencida(t, hecha, hoy) ? 'mal' : ''}`} aria-pressed={hecha} aria-label={`${hecha ? 'Desmarcar' : 'Marcar'} ${t.titulo}`} onClick={() => alternarTarea(t, dia)}>
           <span>
             <svg width="14" height="14" viewBox="0 0 24 24">
@@ -52,6 +80,36 @@ export function FilaTarea({ t, dia, hoy, alEditar, conProyecto = true }: { t: Co
   );
 }
 
+/** Lista de tareas que se puede ordenar a mano: con `ordenando`, cada fila muestra flechas. */
+export function ListaTareas({ lista, dia, hoy, ordenando, alEditar, conProyecto = true }: { lista: ConId<Tarea>[]; dia: (t: Tarea) => string; hoy: string; ordenando: boolean; alEditar: (t: ConId<Tarea>) => void; conProyecto?: boolean }) {
+  const mover = (i: number, paso: -1 | 1) => () => void ordenarTareas(moverEnLista(lista, i, paso));
+  return (
+    <>
+      {lista.map((t, i) => (
+        <FilaTarea
+          key={t.id}
+          t={t}
+          dia={dia(t)}
+          hoy={hoy}
+          conProyecto={conProyecto}
+          alEditar={() => alEditar(t)}
+          mover={ordenando ? { arriba: i > 0 ? mover(i, -1) : null, abajo: i < lista.length - 1 ? mover(i, 1) : null } : undefined}
+        />
+      ))}
+    </>
+  );
+}
+
+/** Botón "Ordenar / Listo" para la cabecera de una lista (solo si hay 2 o más). */
+export function BotonOrdenar({ activo, alCambiar, cantidad }: { activo: boolean; alCambiar: (v: boolean) => void; cantidad: number }) {
+  if (cantidad < 2 && !activo) return null;
+  return (
+    <button type="button" className="link boton-ordenar" aria-pressed={activo} onClick={() => alCambiar(!activo)}>
+      {activo ? 'Listo' : 'Ordenar'}
+    </button>
+  );
+}
+
 export function Tareas() {
   const hoy = useHoy();
   const tareas = useDatos((s) => s.tareas);
@@ -61,6 +119,7 @@ export function Tareas() {
   const [nuevoProyecto, setNuevoProyecto] = useState(false);
   const [verTerminados, setVerTerminados] = useState(false);
   const [nuevaEnProyecto, setNuevaEnProyecto] = useState<string | null>(null);
+  const [ordenando, setOrdenando] = useState<'hoy' | 'sin' | null>(null);
   const navegar = useNavigate();
 
   const hecha = (t: Tarea, dia: string) => tareaHecha(t, dia, hechas);
@@ -68,9 +127,9 @@ export function Tareas() {
   const vencidas = tareas.filter((t) => tareaVencida(t, hecha(t, t.fecha ?? hoy), hoy));
   const proximas = tareas.filter((t) => t.repetir === 'no' && t.fecha && t.fecha > hoy).sort((a, b) => (a.fecha! < b.fecha! ? -1 : 1));
   // Las tareas sin fecha de un proyecto viven en el proyecto (no se repiten acá).
-  const sinFecha = tareas.filter((t) => t.repetir === 'no' && !t.fecha && !t.proyectoId && !(t.completada && t.completada < hoy));
+  const sinFecha = tareas.filter((t) => t.repetir === 'no' && !t.fecha && !t.proyectoId && !(t.completada && t.completada < hoy)).sort((a, b) => porOrden(a, b) || a.creado - b.creado);
   const noDependen = deHoy.filter((t) => !t.dependeDeTi);
-  const dependen = deHoy.filter((t) => t.dependeDeTi).sort((a, b) => (a.hora ?? '').localeCompare(b.hora ?? '') || a.momento - b.momento);
+  const dependen = deHoy.filter((t) => t.dependeDeTi).sort((a, b) => porOrden(a, b) || (a.hora ?? '').localeCompare(b.hora ?? '') || a.momento - b.momento);
   const activos = proyectos.filter((p) => !p.archivado);
   const terminados = proyectos.filter((p) => p.archivado);
 
@@ -84,7 +143,8 @@ export function Tareas() {
     const atrasadas = vencidas.length ? ++k : 0;
     const proximasN = proximas.length ? ++k : 0;
     const sinFechaN = sinFecha.length ? ++k : 0;
-    return { hoy: 1, atrasadas, proximas: proximasN, sinFecha: sinFechaN, proyectos: ++k, noDepende: ++k };
+    const noDepende = ++k;
+    return { hoy: 1, atrasadas, proximas: proximasN, sinFecha: sinFechaN, noDepende, proyectos: ++k };
   })();
   return (
     <div className="entra">
@@ -110,78 +170,80 @@ export function Tareas() {
       </div>
 
       <div className="cols c64" style={{ marginTop: 24 }}>
-        <div className="pila">
-          <div className="panel">
+        <div className="panel">
+          <div className="cab-lista">
             <Grupo n={nums.hoy} className="sep-grupo sin-arriba">Hoy · {fechaLargaDeClave(hoy)}</Grupo>
-            {dependen.length === 0 && <p className="vacio-mini">Nada pendiente para hoy que dependa de vos.</p>}
-            {dependen.map((t) => fila(t, hoy))}
-            {vencidas.length > 0 && (
-              <>
-                <Grupo n={nums.atrasadas} className="sep-grupo">Atrasadas</Grupo>
-                {vencidas.map((t) => fila(t, t.fecha!))}
-              </>
-            )}
-            {proximas.length > 0 && (
-              <>
-                <Grupo n={nums.proximas} className="sep-grupo">Próximas</Grupo>
-                {proximas.map((t) => fila(t, t.fecha!))}
-              </>
-            )}
-            {sinFecha.length > 0 && (
-              <>
+            <BotonOrdenar activo={ordenando === 'hoy'} alCambiar={(v) => setOrdenando(v ? 'hoy' : null)} cantidad={dependen.length} />
+          </div>
+          {dependen.length === 0 && <p className="vacio-mini">Nada pendiente para hoy.</p>}
+          <ListaTareas lista={dependen} dia={() => hoy} hoy={hoy} ordenando={ordenando === 'hoy'} alEditar={setEditando} />
+          {vencidas.length > 0 && (
+            <>
+              <Grupo n={nums.atrasadas} className="sep-grupo">Atrasadas</Grupo>
+              {vencidas.map((t) => fila(t, t.fecha!))}
+            </>
+          )}
+          {proximas.length > 0 && (
+            <>
+              <Grupo n={nums.proximas} className="sep-grupo">Próximas</Grupo>
+              {proximas.map((t) => fila(t, t.fecha!))}
+            </>
+          )}
+          {sinFecha.length > 0 && (
+            <>
+              <div className="cab-lista">
                 <Grupo n={nums.sinFecha} className="sep-grupo">Sin fecha</Grupo>
-                {sinFecha.map((t) => fila(t, hoy))}
-              </>
-            )}
-          </div>
-          <div className="panel">
-            <div style={{ display: 'flex', alignItems: 'center' }}>
-              <Grupo n={nums.proyectos} className="sep-grupo sin-arriba">Proyectos</Grupo>
-              <button type="button" className="link" onClick={() => setNuevoProyecto(true)}>
-                + Nuevo
-              </button>
-            </div>
-            {activos.length === 0 && <p className="vacio-mini">Un proyecto junta varias tareas con un mismo fin: “Mudanza”, “Tesis”, “Viaje”. Vas viendo cuánto falta.</p>}
-            {activos.map(tarjetaProyecto)}
-            {terminados.length > 0 && (
-              <>
-                <button type="button" className="link" style={{ paddingLeft: 0, marginTop: 8 }} onClick={() => setVerTerminados(!verTerminados)}>
-                  {verTerminados ? 'Ocultar terminados' : `Ver terminados (${terminados.length})`}
-                </button>
-                {verTerminados && terminados.map(tarjetaProyecto)}
-              </>
-            )}
-          </div>
+                <BotonOrdenar activo={ordenando === 'sin'} alCambiar={(v) => setOrdenando(v ? 'sin' : null)} cantidad={sinFecha.length} />
+              </div>
+              <ListaTareas lista={sinFecha} dia={() => hoy} hoy={hoy} ordenando={ordenando === 'sin'} alEditar={setEditando} />
+            </>
+          )}
         </div>
-        <div className="pila">
-          <div className="panel">
-            <Grupo n={nums.noDepende} className="sep-grupo sin-arriba">No depende de ti</Grupo>
+        <div className="panel">
+          <Grupo n={nums.noDepende} className="sep-grupo sin-arriba">No depende de ti</Grupo>
+          {noDependen.length === 0 ? (
             <p className="quote" style={{ fontSize: 16 }}>
               “Hay cosas que dependen de nosotros y otras que no.” — Epicteto
             </p>
-            {noDependen.length === 0 ? (
-              <p className="vacio-mini">Cuando anotes algo que no depende de vos, aparece acá para recordarte que no te corresponde cargarlo.</p>
-            ) : (
-              noDependen.map((t) => (
-                <button key={t.id} type="button" className="srow" onClick={() => setEditando(t)}>
-                  <span
-                    className="rombo"
-                    style={{
-                      width: 10,
-                      height: 10,
-                      borderColor: 'var(--mu2)',
-                      margin: '0 6px',
-                    }}
-                  />
-                  <span style={{ flex: 1, fontWeight: 600 }}>{t.titulo}</span>
-                  <span className="cap mu2" style={{ fontSize: 11 }}>
-                    Soltar
-                  </span>
-                </button>
-              ))
-            )}
-          </div>
+          ) : (
+            noDependen.map((t) => (
+              <button key={t.id} type="button" className="srow" onClick={() => setEditando(t)}>
+                <span
+                  className="rombo"
+                  style={{
+                    width: 10,
+                    height: 10,
+                    borderColor: 'var(--mu2)',
+                    margin: '0 6px',
+                  }}
+                />
+                <span style={{ flex: 1, fontWeight: 600 }}>{t.titulo}</span>
+                <span className="cap mu2" style={{ fontSize: 11 }}>
+                  Soltar
+                </span>
+              </button>
+            ))
+          )}
         </div>
+      </div>
+
+      <div className="panel" style={{ marginTop: 24 }}>
+        <div className="cab-lista">
+          <Grupo n={nums.proyectos} className="sep-grupo sin-arriba">Proyectos</Grupo>
+          <button type="button" className="btn-sec boton-proyecto" onClick={() => setNuevoProyecto(true)}>
+            <Icono nombre="mas" tam={16} /> Nuevo proyecto
+          </button>
+        </div>
+        {activos.length === 0 && <p className="vacio-mini">Un proyecto junta varias tareas con un mismo fin: “Mudanza”, “Tesis”, “Viaje”.</p>}
+        <div className="proyectos-grilla">{activos.map(tarjetaProyecto)}</div>
+        {terminados.length > 0 && (
+          <>
+            <button type="button" className="link" style={{ paddingLeft: 0, marginTop: 8 }} onClick={() => setVerTerminados(!verTerminados)}>
+              {verTerminados ? 'Ocultar terminados' : `Ver terminados (${terminados.length})`}
+            </button>
+            {verTerminados && <div className="proyectos-grilla">{terminados.map(tarjetaProyecto)}</div>}
+          </>
+        )}
       </div>
 
       <EditorTarea tarea={editando === 'nueva' ? null : editando} abierta={editando !== null} alCerrar={() => setEditando(null)} hoy={hoy} />
@@ -197,9 +259,10 @@ function DesgloseProyecto({ p, hoy, alEditar, alAgregar }: { p: ConId<Proyecto>;
   const hechas = useDatos((s) => s.tareasHechas);
   const [abierto, setAbierto] = useState(!p.archivado);
   const [verHechas, setVerHechas] = useState(false);
+  const [ordenando, setOrdenando] = useState(false);
   const tareas = todas.filter((t) => t.proyectoId === p.id);
   const diaDe = (t: Tarea) => (t.repetir === 'diaria' ? hoy : (t.fecha ?? hoy));
-  const orden = (a: Tarea, b: Tarea) => (a.fecha ?? '9999').localeCompare(b.fecha ?? '9999') || a.creado - b.creado;
+  const orden = (a: Tarea, b: Tarea) => porOrden(a, b) || (a.fecha ?? '9999').localeCompare(b.fecha ?? '9999') || a.creado - b.creado;
   const pendientes = tareas.filter((t) => !tareaHecha(t, diaDe(t), hechas)).sort(orden);
   const listas = tareas.filter((t) => tareaHecha(t, diaDe(t), hechas)).sort(orden);
   const a = avanceProyecto(tareas, hoy, hechas);
@@ -244,9 +307,7 @@ function DesgloseProyecto({ p, hoy, alEditar, alAgregar }: { p: ConId<Proyecto>;
       </button>
       {abierto && (
         <div className="desglose-cuerpo">
-          {pendientes.map((t) => (
-            <FilaTarea key={t.id} t={t} dia={diaDe(t)} hoy={hoy} alEditar={() => alEditar(t)} conProyecto={false} />
-          ))}
+          <ListaTareas lista={pendientes} dia={diaDe} hoy={hoy} ordenando={ordenando} alEditar={alEditar} conProyecto={false} />
           {pendientes.length === 0 && a.total > 0 && <p className="vacio-mini">No quedan tareas pendientes.</p>}
           {verHechas && listas.map((t) => <FilaTarea key={t.id} t={t} dia={diaDe(t)} hoy={hoy} alEditar={() => alEditar(t)} conProyecto={false} />)}
           <div className="desglose-pie">
@@ -255,6 +316,7 @@ function DesgloseProyecto({ p, hoy, alEditar, alAgregar }: { p: ConId<Proyecto>;
                 + Tarea
               </button>
             )}
+            <BotonOrdenar activo={ordenando} alCambiar={setOrdenando} cantidad={pendientes.length} />
             {listas.length > 0 && (
               <button type="button" className="link" onClick={() => setVerHechas(!verHechas)}>
                 {verHechas ? 'Ocultar hechas' : `Ver hechas (${listas.length})`}
@@ -317,6 +379,7 @@ export function EditorTarea({ tarea, abierta, alCerrar, hoy, proyectoFijo }: { t
       proyectoId: proyectoId || null,
       hora: sinFecha ? null : horas[0] || null,
       completada: tarea?.completada,
+      orden: tarea?.orden ?? null,
     };
     const err = validarTarea(t);
     if (err) return setError(err);

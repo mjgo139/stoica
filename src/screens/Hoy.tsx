@@ -257,28 +257,36 @@ function InvitarAvisos() {
     }
   });
   if (activa || !soportado || bloqueado || oculta) return null;
+  // Se oculta para siempre en este dispositivo: con "Ahora no" y también si el navegador no deja activarlos
+  // (por ejemplo Brave en la PC), así no queda trabada arriba de Hoy. Se pueden activar después en Perfil.
+  const ocultar = () => {
+    try {
+      localStorage.setItem(clave, 'no');
+    } catch {
+      /* nada */
+    }
+    setOculta(true);
+  };
   return (
     <div className="panel">
       <Grupo className="sep-grupo sin-arriba">Recordatorios</Grupo>
       <p className="mu" style={{ fontSize: 13.5, fontWeight: 500, margin: '0 0 12px' }}>
-        Activá los avisos en este dispositivo para que StoaHabit te recuerde tus prácticas y el examen nocturno.
+        ¿Te avisamos tus prácticas y el examen en este dispositivo?
       </p>
       <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-        <button type="button" className="btn" style={{ width: 'auto', padding: '0 22px', height: 44 }} disabled={ocupado} onClick={() => activar(true)}>
-          Activar avisos
-        </button>
         <button
           type="button"
-          className="link"
-          onClick={() => {
-            try {
-              localStorage.setItem(clave, 'no');
-            } catch {
-              /* nada */
-            }
-            setOculta(true);
+          className="btn"
+          style={{ width: 'auto', padding: '0 22px', height: 44 }}
+          disabled={ocupado}
+          onClick={async () => {
+            await activar(true);
+            ocultar();
           }}
         >
+          Activar avisos
+        </button>
+        <button type="button" className="link" onClick={ocultar}>
           Ahora no
         </button>
       </div>

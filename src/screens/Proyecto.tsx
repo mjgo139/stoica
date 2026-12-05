@@ -2,12 +2,12 @@ import { useState } from 'react';
 import { Grupo } from '../../familia/react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { fechaCorta } from '@core/fechas';
-import { avanceProyecto, tareaHecha, type Tarea } from '@core/rutina';
+import { avanceProyecto, porOrden, tareaHecha, type Tarea } from '@core/rutina';
 import { archivarProyecto, borrarProyecto, useDatos, useHoy } from '@/app/datos';
 import { Confirmar } from '@/ui/Hoja';
 import { Icono } from '@/ui/Iconos';
 import type { ConId } from '@/data/tipos';
-import { EditorProyecto, EditorTarea, FilaTarea } from './Tareas';
+import { BotonOrdenar, EditorProyecto, EditorTarea, FilaTarea, ListaTareas } from './Tareas';
 
 /** Un proyecto: sus tareas, cuánto falta y la fecha límite. */
 export function Proyecto() {
@@ -21,6 +21,7 @@ export function Proyecto() {
   const [editando, setEditando] = useState<ConId<Tarea> | 'nueva' | null>(null);
   const [editandoProyecto, setEditandoProyecto] = useState(false);
   const [borrando, setBorrando] = useState(false);
+  const [ordenando, setOrdenando] = useState(false);
 
   if (!p) {
     return listo ? (
@@ -38,7 +39,7 @@ export function Proyecto() {
 
   const tareas = todas.filter((t) => t.proyectoId === p.id);
   const diaDe = (t: Tarea) => (t.repetir === 'diaria' ? hoy : (t.fecha ?? hoy));
-  const orden = (a: Tarea, b: Tarea) => (a.fecha ?? '9999').localeCompare(b.fecha ?? '9999') || a.creado - b.creado;
+  const orden = (a: Tarea, b: Tarea) => porOrden(a, b) || (a.fecha ?? '9999').localeCompare(b.fecha ?? '9999') || a.creado - b.creado;
   const pendientes = tareas.filter((t) => !tareaHecha(t, diaDe(t), hechas)).sort(orden);
   const listas = tareas.filter((t) => tareaHecha(t, diaDe(t), hechas)).sort(orden);
   const a = avanceProyecto(tareas, hoy, hechas);
@@ -47,7 +48,7 @@ export function Proyecto() {
   const atrasado = !!p.fechaLimite && p.fechaLimite < hoy && !completo;
 
   return (
-    <div className="entra" style={{ maxWidth: 760, marginInline: 'auto' }}>
+    <div className="entra pagina-proyecto">
       <Link to="/tareas" className="link" style={{ paddingLeft: 0, display: 'inline-flex', alignItems: 'center', gap: 6, textDecoration: 'none' }}>
         <Icono nombre="atras" tam={18} /> Tareas
       </Link>
@@ -59,10 +60,10 @@ export function Proyecto() {
           </div>
           <h1 className="titulo">{p.nombre}</h1>
         </div>
-        <button type="button" className="ghost" onClick={() => setEditandoProyecto(true)}>
+        <button type="button" className="btn-sec" onClick={() => setEditandoProyecto(true)}>
           Editar
         </button>
-        <button type="button" className="btn" style={{ width: 'auto', padding: '0 22px', height: 44 }} onClick={() => setEditando('nueva')}>
+        <button type="button" className="btn" style={{ width: 'auto', padding: '0 22px' }} onClick={() => setEditando('nueva')}>
           <Icono nombre="mas" tam={16} /> Tarea
         </button>
       </div>
@@ -95,19 +96,22 @@ export function Proyecto() {
         )}
       </div>
 
-      <div className="panel" style={{ marginTop: 18 }}>
-        <Grupo n={1} className="sep-grupo sin-arriba">Pendientes</Grupo>
-        {pendientes.length === 0 && <p className="vacio-mini">{tareas.length ? 'No queda nada pendiente.' : 'Todavía no hay tareas. Tocá “+ Tarea” para agregar la primera.'}</p>}
-        {pendientes.map((t) => (
-          <FilaTarea key={t.id} t={t} dia={diaDe(t)} hoy={hoy} conProyecto={false} alEditar={() => setEditando(t)} />
-        ))}
+      <div className="cols" style={{ marginTop: 18 }}>
+        <div className="panel">
+          <div className="cab-lista">
+            <Grupo n={1} className="sep-grupo sin-arriba">Pendientes</Grupo>
+            <BotonOrdenar activo={ordenando} alCambiar={setOrdenando} cantidad={pendientes.length} />
+          </div>
+          {pendientes.length === 0 && <p className="vacio-mini">{tareas.length ? 'No queda nada pendiente.' : 'Todavía no hay tareas.'}</p>}
+          <ListaTareas lista={pendientes} dia={diaDe} hoy={hoy} ordenando={ordenando} alEditar={setEditando} conProyecto={false} />
+        </div>
         {listas.length > 0 && (
-          <>
-            <Grupo n={2} className="sep-grupo">Hechas</Grupo>
+          <div className="panel">
+            <Grupo n={2} className="sep-grupo sin-arriba">Hechas</Grupo>
             {listas.map((t) => (
               <FilaTarea key={t.id} t={t} dia={diaDe(t)} hoy={hoy} conProyecto={false} alEditar={() => setEditando(t)} />
             ))}
-          </>
+          </div>
         )}
       </div>
 

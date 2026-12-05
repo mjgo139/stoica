@@ -17,6 +17,8 @@ export interface Tarea {
   avisoMin?: number | null;
   /** Tareas que no se repiten: día en que se completó (null = pendiente). */
   completada?: string | null;
+  /** Orden elegido a mano dentro de su lista (v2.14.0). Sin orden = después de las ordenadas. */
+  orden?: number | null;
   creado: number;
   actualizado: number;
   actualizadoPor: string;
@@ -149,4 +151,23 @@ export function examenVacio(fecha: string, uid: string): Examen {
 
 export function examenCompleto(e: Examen | undefined | null): boolean {
   return !!e && PREGUNTAS_EXAMEN.some((p) => e.respuestas[p.id].trim().length > 0);
+}
+
+/** Primero las que tienen orden a mano (de menor a mayor); las demás quedan después, en su orden de siempre. */
+export function porOrden(a: Pick<Tarea, 'orden'>, b: Pick<Tarea, 'orden'>): number {
+  const x = a.orden ?? null;
+  const y = b.orden ?? null;
+  if (x !== null && y !== null) return x - y;
+  if (x !== null) return -1;
+  if (y !== null) return 1;
+  return 0;
+}
+
+/** Mueve el elemento `i` un lugar (`paso` = -1 arriba, +1 abajo). Devuelve la lista nueva (o la misma si no se puede). */
+export function moverEnLista<T>(lista: T[], i: number, paso: -1 | 1): T[] {
+  const j = i + paso;
+  if (i < 0 || i >= lista.length || j < 0 || j >= lista.length) return lista;
+  const nueva = lista.slice();
+  [nueva[i], nueva[j]] = [nueva[j], nueva[i]];
+  return nueva;
 }

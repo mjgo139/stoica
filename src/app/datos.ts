@@ -294,6 +294,13 @@ export async function reordenar(habitos: Habito[]) {
 }
 
 // ---------- Tareas ----------
+/** Guarda el orden elegido a mano: la posición de cada tarea en la lista (solo las que cambiaron). */
+export async function ordenarTareas(lista: Tarea[]) {
+  const uid = uidActual();
+  const ahora = Date.now();
+  await Promise.all(lista.map((t, i) => (t.orden === i ? null : guardar(`users/${uid}/tasks/${t.id}`, { orden: i, actualizado: ahora, actualizadoPor: uid }, true))));
+}
+
 export async function guardarTarea(t: Omit<Tarea, 'id' | 'creado' | 'actualizado' | 'actualizadoPor'> & { id?: string; creado?: number }) {
   const uid = uidActual();
   const d = await obtenerDriver();

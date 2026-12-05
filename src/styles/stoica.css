@@ -285,6 +285,21 @@ button.fila:active:not(:disabled), .fila:active, button.desglose-cab:active:not(
 .btn-enfoque:hover:not(:disabled) { background: color-mix(in srgb, var(--vc) 28%, var(--sf)); }
 .btn-enfoque svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .desglose { border-bottom: 1px solid var(--ln2); padding: 12px 0; }
+/* v2.14.0: ordenar tareas, cabecera de lista con acción a la derecha, proyectos en grilla en la PC */
+.cab-lista { display: flex; align-items: center; gap: 12px; }
+.cab-lista > :first-child { flex: 1; min-width: 0; }
+.boton-ordenar { flex-shrink: 0; }
+.boton-ordenar[aria-pressed='true'] { color: var(--verde); }
+.boton-proyecto { flex-shrink: 0; height: 40px; font-size: 13.5px; }
+.mover-tarea { display: inline-flex; gap: 6px; flex-shrink: 0; }
+.mover-tarea button { width: 40px; height: 40px; border-radius: 12px; border: 1px solid var(--ln); color: var(--gold); display: inline-flex; align-items: center; justify-content: center; }
+.mover-tarea button:disabled { opacity: .3; }
+.pagina-proyecto { max-width: 760px; margin-inline: auto; }
+@media (min-width: 1024px) {
+  .pagina-proyecto { max-width: 1200px; }
+  .proyectos-grilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 18px; align-items: start; margin-top: 6px; }
+  .proyectos-grilla .desglose, .proyectos-grilla .desglose:last-of-type { border: 1px solid var(--ln2); border-radius: 16px; padding: 16px; background: var(--sf2); }
+}
 .desglose:last-of-type { border-bottom: 0; }
 .desglose-cab { display: block; width: 100%; text-align: left; }
 .desglose .flecha { color: var(--gold); font-size: 20px; padding: 0 2px 0 8px; line-height: 1; transition: transform .2s var(--ease); display: inline-block; }

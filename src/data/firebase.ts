@@ -307,7 +307,11 @@ export function crearDriverFirebase(): Driver {
         tokenPush = await m.getToken(m.getMessaging(app), { vapidKey: vapid, serviceWorkerRegistration: reg });
         return tokenPush ? { token: tokenPush } : { error: 'No se pudo registrar este dispositivo.' };
       } catch {
-        return { error: 'No se pudo registrar este dispositivo para notificaciones.' };
+        return {
+          error: /Brave/.test(navigator.userAgent) || 'brave' in navigator
+            ? 'Brave bloquea los avisos: activá "Usar los servicios de Google para mensajería push" en brave://settings/privacy y probá de nuevo desde Perfil.'
+            : 'No se pudo registrar este dispositivo para notificaciones. Podés probar de nuevo desde Perfil.',
+        };
       }
     },
     async desactivarNotificaciones() {

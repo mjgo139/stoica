@@ -11,6 +11,18 @@ export interface Novedad {
 
 export const NOVEDADES: Novedad[] = [
   {
+    version: '2.14.0',
+    fecha: '2026-12-05',
+    cambios: [
+      'Tareas: ahora se pueden ordenar a mano. Tocá "Ordenar" en Hoy, Sin fecha o en un proyecto y movelas con las flechas; el orden queda guardado.',
+      'Botón "Nuevo proyecto" con el mismo estilo que el resto de los botones.',
+      'En la computadora, Tareas usa todo el ancho: los proyectos van en tarjetas una al lado de la otra, y en un proyecto las pendientes y las hechas van en dos columnas.',
+      'Menos texto: sin explicaciones en Tareas cuando una lista está vacía.',
+      'Hoy: el cuadro "Recordatorios" desaparece después de tocar "Activar avisos" aunque el navegador no deje activarlos (por ejemplo Brave en la PC); se pueden activar después en Perfil.',
+      'Memento: "Tu vida en semanas" más grande y centrada en la computadora.',
+    ],
+  },
+  {
     version: '2.13.0',
     fecha: '2026-11-28',
     cambios: [

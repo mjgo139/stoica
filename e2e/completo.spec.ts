@@ -124,6 +124,8 @@ test.describe('v0.2–v0.3 · hábitos', () => {
     await ir(page, '/habitos/h-meditar');
     await expect(page.getByRole('heading', { level: 1, name: 'Meditar' })).toBeVisible();
     const sinCumplir = page.getByRole('button', { name: /: no cumplido · tocá para marcar/ });
+    // A principio de mes puede que todos los días ya estén cumplidos: se va al mes anterior
+    if ((await sinCumplir.count()) === 0) await page.getByRole('button', { name: 'Mes anterior' }).click();
     const antes = await sinCumplir.count();
     expect(antes).toBeGreaterThan(0);
     await sinCumplir.first().click();
@@ -198,8 +200,32 @@ test.describe('v0.2–v0.3 · hábitos', () => {
     await expect(page.getByText('Elegido: Corazón')).toBeVisible();
     // Los proyectos ya no piden virtud
     await ir(page, '/tareas');
-    await page.getByRole('button', { name: '+ Nuevo' }).click();
+    await page.getByRole('button', { name: 'Nuevo proyecto' }).click();
     await expect(page.getByRole('dialog')).not.toContainText('Virtud');
+  });
+
+  test('ordenar las tareas de un proyecto con las flechas (v2.14.0)', async ({ page }) => {
+    await entrarConEjemplo(page);
+    await ir(page, '/tareas/proyecto/p1');
+    const panel = page.locator('.panel').filter({ hasText: 'Pendientes' });
+    const nombres = () => panel.locator('[data-tarea]').evaluateAll((els) => els.map((e) => e.getAttribute('data-tarea')));
+    const antes = await nombres();
+    if (antes.length < 2) {
+      await page.getByRole('button', { name: 'Tarea', exact: true }).click();
+      await page.getByLabel('Tarea', { exact: true }).fill('Otra tarea del proyecto');
+      await page.getByRole('dialog').getByRole('button', { name: 'Agregar tarea' }).click();
+    }
+    const lista = await nombres();
+    await panel.getByRole('button', { name: 'Ordenar' }).click();
+    await expect(panel.getByRole('button', { name: `Subir ${lista[0]}` })).toBeDisabled();
+    await panel.getByRole('button', { name: `Bajar ${lista[0]}` }).click();
+    await expect.poll(nombres).toEqual([lista[1], lista[0], ...lista.slice(2)]);
+    await captura(page, '24b-proyecto-ordenar');
+    await panel.getByRole('button', { name: 'Listo' }).click();
+    // El orden queda guardado al volver a entrar
+    await ir(page, '/tareas');
+    await ir(page, '/tareas/proyecto/p1');
+    await expect.poll(nombres).toEqual([lista[1], lista[0], ...lista.slice(2)]);
   });
 
   test('cantidad grande: 8.000 pasos se registran escribiendo el total', async ({ page }) => {
@@ -294,7 +320,7 @@ test.describe('v0.4 · tareas, enfoque, examen', () => {
 
     // Proyecto nuevo desde Tareas
     await ir(page, '/tareas');
-    await page.getByRole('button', { name: '+ Nuevo' }).click();
+    await page.getByRole('button', { name: 'Nuevo proyecto' }).click();
     await page.getByLabel('Nombre del proyecto').fill('Tesis');
     await page.getByRole('dialog').getByRole('button', { name: 'Crear proyecto' }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'Tesis' })).toBeVisible();
